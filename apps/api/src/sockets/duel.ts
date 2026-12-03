@@ -2,6 +2,8 @@ import type { Server, Socket } from 'socket.io';
 import { prisma } from '../lib/prisma.js';
 import { awardRewards, trackMetric } from '../services/progress.js';
 import { DICTIONARY, DICTIONARY_WORDS, canBuildWord } from '../data/words.js';
+import { cosmeticsFromProfile, userCosmeticsSelect } from '../services/userCosmetics.js';
+import type { CosmeticLoadout } from '../content/cosmetics.js';
 
 interface DuelMember {
   participantId: string;
@@ -11,6 +13,7 @@ interface DuelMember {
   isBot: boolean;
   score: number;
   words: Array<{ word: string; points: number; at: number }>;
+  cosmetics: CosmeticLoadout;
 }
 
 interface DuelRuntime {
@@ -95,7 +98,7 @@ async function roomPayload(roomId: string) {
       game: true,
       host: { select: { id: true, firstName: true, username: true, avatarUrl: true } },
       participants: {
-        include: { user: { select: { id: true, firstName: true, username: true, avatarUrl: true } } },
+        include: { user: { select: { id: true, firstName: true, username: true, avatarUrl: true, ...userCosmeticsSelect } } },
       },
     },
   });
@@ -117,6 +120,7 @@ async function roomPayload(roomId: string) {
       avatarUrl: participant.user?.avatarUrl ?? null,
       isBot: participant.isBot,
       score: participant.score,
+      cosmetics: cosmeticsFromProfile(participant.user?.profile),
     })),
   };
 }
@@ -286,7 +290,7 @@ export function attachDuel(io: Server) {
         if (!data?.code) return ack(ackCb, { error: 'Комната не найдена' });
         const room = await prisma.gameRoom.findUnique({
           where: { code: String(data.code).toUpperCase() },
-          include: { participants: { include: { user: true } }, game: true },
+          include: { participants: { include: { user: { include: { profile: { select: { equippedCosmetics: true } } } } } }, game: true },
         });
         if (!room) return ack(ackCb, { error: 'Комната не найдена' });
         if (room.hostId !== userId) return ack(ackCb, { error: 'Начать матч может только хост' });
@@ -308,6 +312,7 @@ export function attachDuel(io: Server) {
             isBot: participant.isBot,
             score: 0,
             words: [],
+            cosmetics: cosmeticsFromProfile(participant.user?.profile),
           });
         }
 

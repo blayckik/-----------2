@@ -31,6 +31,7 @@ import { haptic, shareInvite } from '../lib/telegram';
 import { cn, formatNumber, formatTimeLeft, userName } from '../lib/utils';
 import type { Character, QuizQuestion, QuizRoom, UserCard } from '../types';
 import { Avatar, Badge, Button, Card, Input, Modal, Progress, Spinner } from '../components/ui';
+import { CharacterAvatar } from '../components/character/CharacterAvatar';
 
 interface Category {
   id: string;
@@ -610,14 +611,10 @@ export function QuizPage() {
                 <Card className="divide-y divide-line/60 overflow-hidden">
                   {room.participants.map((participant) => (
                     <div key={participant.id} className="flex items-center gap-3 px-4 py-3">
-                      <Avatar
-                        user={{
-                          firstName: participant.name,
-                          avatarUrl: participant.avatarUrl,
-                          level: 1,
-                        }}
-                        size={38}
-                        online
+                      <CharacterAvatar
+                        user={{ firstName: participant.name, avatarUrl: participant.avatarUrl }}
+                        cosmetics={participant.cosmetics}
+                        size="sm"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-primary">{participant.name}</p>

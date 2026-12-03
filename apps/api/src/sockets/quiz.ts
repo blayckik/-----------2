@@ -2,6 +2,8 @@ import type { Server, Socket } from 'socket.io';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { awardRewards, trackMetric } from '../services/progress.js';
+import { cosmeticsFromProfile, userCosmeticsSelect } from '../services/userCosmetics.js';
+import type { CosmeticLoadout } from '../content/cosmetics.js';
 
 type Phase = 'question' | 'reveal' | 'finished';
 
@@ -23,6 +25,7 @@ interface Member {
   isBot: boolean;
   score: number;
   correct: number;
+  cosmetics: CosmeticLoadout;
 }
 
 interface Runtime {
@@ -88,6 +91,7 @@ function sanitize(runtime: Runtime) {
         isBot: member.isBot,
         score: member.score,
         correct: member.correct,
+        cosmetics: member.cosmetics,
       }))
       .sort((a, b) => b.score - a.score),
   };
@@ -102,7 +106,7 @@ async function roomPayload(roomId: string) {
       host: { select: { id: true, firstName: true, username: true, avatarUrl: true } },
       participants: {
         include: {
-          user: { select: { id: true, firstName: true, username: true, avatarUrl: true } },
+          user: { select: { id: true, firstName: true, username: true, avatarUrl: true, ...userCosmeticsSelect } },
         },
       },
     },
@@ -129,6 +133,7 @@ async function roomPayload(roomId: string) {
       avatarUrl: participant.user?.avatarUrl ?? null,
       isBot: participant.isBot,
       score: participant.score,
+      cosmetics: cosmeticsFromProfile(participant.user?.profile),
     })),
   };
 }
@@ -299,7 +304,7 @@ async function loadRuntime(roomId: string): Promise<Runtime | null> {
   const room = await prisma.gameRoom.findUnique({
     where: { id: roomId },
     include: {
-      participants: { include: { user: true } },
+      participants: { include: { user: { include: { profile: { select: { equippedCosmetics: true } } } } } },
       questions: { orderBy: { order: 'asc' }, include: { question: true } },
     },
   });
@@ -316,6 +321,7 @@ async function loadRuntime(roomId: string): Promise<Runtime | null> {
       isBot: participant.isBot,
       score: 0,
       correct: 0,
+      cosmetics: cosmeticsFromProfile(participant.user?.profile),
     });
   }
   return {
