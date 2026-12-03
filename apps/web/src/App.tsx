@@ -19,6 +19,7 @@ import { ArcadeSoloPage } from './pages/ArcadeSoloPage';
 import { EyeTestPage } from './pages/EyeTestPage';
 import { ConvinceAiPage } from './pages/ConvinceAiPage';
 import { StrangersPhonePage } from './pages/StrangersPhonePage';
+import { CosmeticsPage } from './pages/CosmeticsPage';
 import { SocialPage } from './pages/SocialPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -99,6 +100,7 @@ export function App() {
         <Route path="leaderboard" element={<LeaderboardPage />} />
         <Route path="quests" element={<QuestsPage />} />
         <Route path="wallet" element={<WalletPage />} />
+        <Route path="cosmetics" element={<CosmeticsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="search" element={<SearchPage />} />

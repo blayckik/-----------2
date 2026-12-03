@@ -312,6 +312,9 @@ export function ProfilePage() {
                 <Button size="sm" variant="secondary" onClick={() => setEditOpen(true)} icon={<Pencil size={13} />}>
                   Изменить
                 </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/cosmetics')}>
+                  Гардероб
+                </Button>
                 {me?.role === 'ADMIN' && (
                   <Button size="sm" variant="secondary" onClick={() => navigate('/admin')} icon={<Shield size={13} />}>
                     Админ

@@ -271,6 +271,7 @@ export interface Character {
   score: number;
   correct?: number;
   words?: Array<{ word: string; points: number; at: number }>;
+  cosmetics?: { bodyId: string; podiumId: string; reactionId: string };
 }
 
 export interface QuizRoom {

@@ -3,6 +3,8 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { DICTIONARY } from '../data/words.js';
 import { awardRewards, trackMetric } from '../services/progress.js';
+import { cosmeticsFromProfile, userCosmeticsSelect } from '../services/userCosmetics.js';
+import type { CosmeticLoadout } from '../content/cosmetics.js';
 import wordBombContent from '../content/minigames/word-bomb.json';
 import bluffContent from '../content/minigames/bluff-trivia.json';
 import convergeContent from '../content/minigames/converge.json';
@@ -27,6 +29,7 @@ interface Member {
   alive: boolean;
   lives: number;
   connected: boolean;
+  cosmetics: CosmeticLoadout;
 }
 
 interface BaseRuntime {
@@ -170,6 +173,7 @@ function memberDto(member: Member) {
     alive: member.alive,
     lives: member.lives,
     connected: member.connected,
+    cosmetics: member.cosmetics,
   };
 }
 
@@ -201,7 +205,7 @@ async function lobbyState(code: string) {
       game: true,
       host: { select: { id: true, firstName: true, avatarUrl: true } },
       participants: {
-        include: { user: { select: { id: true, firstName: true, avatarUrl: true, username: true } } },
+        include: { user: { select: { id: true, firstName: true, avatarUrl: true, username: true, ...userCosmeticsSelect } } },
         orderBy: { joinedAt: 'asc' },
       },
     },
@@ -234,6 +238,7 @@ async function lobbyState(code: string) {
       score: participant.score,
       alive: true,
       connected: true,
+      cosmetics: cosmeticsFromProfile(participant.user?.profile),
     })),
   };
 }
@@ -287,7 +292,7 @@ async function roomForStart(code: string) {
     include: {
       game: true,
       participants: {
-        include: { user: { select: { id: true, firstName: true, avatarUrl: true } } },
+        include: { user: { select: { id: true, firstName: true, avatarUrl: true, ...userCosmeticsSelect } } },
         orderBy: { joinedAt: 'asc' },
       },
     },
@@ -307,6 +312,7 @@ function membersFromRoom(room: NonNullable<Awaited<ReturnType<typeof roomForStar
         alive: true,
         lives: 1,
         connected: true,
+        cosmetics: cosmeticsFromProfile(participant.user?.profile),
       },
     ]),
   );

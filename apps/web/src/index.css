@@ -176,3 +176,22 @@ html.light .text-gradient {
   background-clip: text;
   color: transparent;
 }
+
+@keyframes character-idle {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-2px) rotate(1deg); }
+}
+@keyframes character-panic {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  75% { transform: translateX(2px) rotate(1deg); }
+}
+@keyframes character-win {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-10px) scale(1.03); }
+}
+.character-idle { animation: character-idle 2.8s ease-in-out infinite; }
+.character-panic { animation: character-panic 0.18s linear infinite; }
+.character-win { animation: character-win 0.7s ease-out infinite; }
+.character-lose { filter: grayscale(1); opacity: 0.72; }
+

@@ -1,0 +1,3 @@
+ALTER TABLE "UserProfile"
+  ADD COLUMN IF NOT EXISTS "ownedCosmetics" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  ADD COLUMN IF NOT EXISTS "equippedCosmetics" JSONB;

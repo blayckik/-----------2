@@ -234,6 +234,8 @@ model UserProfile {
   allowStrangersMessages Boolean @default(true)
   allowGameInvites       Boolean @default(true)
   profileCompleted       Boolean @default(false)
+  ownedCosmetics         String[] @default([])
+  equippedCosmetics      Json?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

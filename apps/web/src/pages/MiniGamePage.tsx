@@ -29,6 +29,7 @@ import { haptic, shareInvite } from '../lib/telegram';
 import { cn, formatNumber } from '../lib/utils';
 import type { Game } from '../types';
 import { Avatar, Badge, Button, Card, Input, Modal, Spinner } from '../components/ui';
+import { CharacterAvatar } from '../components/character/CharacterAvatar';
 
 type Slug = 'word-bomb' | 'bluff-trivia' | 'converge' | 'auction' | 'minefield';
 
@@ -105,6 +106,7 @@ interface Member {
   alive?: boolean;
   lives?: number;
   connected?: boolean;
+  cosmetics?: { bodyId: string; podiumId: string; reactionId: string };
 }
 
 interface RoomState {
@@ -190,7 +192,7 @@ function PlayerChips({ room, meId }: { room: RoomState; meId?: string }) {
             member.alive === false && 'opacity-45',
           )}
         >
-          <AvatarDot member={member} size={28} />
+          <CharacterAvatar user={{ firstName: member.name, avatarUrl: member.avatarUrl }} cosmetics={member.cosmetics} size="sm" />
           <div className="min-w-0">
             <p className="max-w-[92px] truncate text-[10px] font-bold text-primary">{member.name}</p>
             <p className="text-[9px] text-muted">
@@ -655,7 +657,7 @@ export function MiniGamePage({ slug }: { slug: Slug }) {
           <div className="mt-3 space-y-2">
             {room.members.map((member) => (
               <div key={member.participantId} className="flex items-center gap-2 rounded-xl border border-line bg-white/[0.03] p-2.5">
-                <AvatarDot member={member} size={34} />
+                <CharacterAvatar user={{ firstName: member.name, avatarUrl: member.avatarUrl }} cosmetics={member.cosmetics} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold">{member.name}{member.userId === me?.id ? ' · вы' : ''}</p>
                   <p className="text-[9px] text-muted">{member.connected === false ? 'переподключается' : 'готов'}</p>
