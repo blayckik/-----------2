@@ -14,8 +14,11 @@ import { DuelPage } from './pages/DuelPage';
 import { WyrPage } from './pages/WyrPage';
 import { ImageGamePage } from './pages/ImageGamePage';
 import { MiniGamePage } from './pages/MiniGamePage';
-import { MathSprintPage, NumberGuessPage } from './pages/SoloGamesPage';
+import { MathSprintPage } from './pages/SoloGamesPage';
 import { ArcadeSoloPage } from './pages/ArcadeSoloPage';
+import { EyeTestPage } from './pages/EyeTestPage';
+import { ConvinceAiPage } from './pages/ConvinceAiPage';
+import { StrangersPhonePage } from './pages/StrangersPhonePage';
 import { SocialPage } from './pages/SocialPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -82,10 +85,10 @@ export function App() {
         <Route path="games/auction" element={<MiniGamePage slug="auction" />} />
         <Route path="games/minefield" element={<MiniGamePage slug="minefield" />} />
         <Route path="games/math-sprint" element={<MathSprintPage />} />
-        <Route path="games/number-guess" element={<NumberGuessPage />} />
         <Route path="games/memory" element={<ArcadeSoloPage game="memory" />} />
-        <Route path="games/reaction" element={<ArcadeSoloPage game="reaction" />} />
-        <Route path="games/odd-one-out" element={<ArcadeSoloPage game="odd-one-out" />} />
+        <Route path="games/eye-test" element={<EyeTestPage />} />
+        <Route path="games/convince-ai" element={<ConvinceAiPage />} />
+        <Route path="games/strangers-phone" element={<StrangersPhonePage />} />
         <Route path="social" element={<SocialPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="chat" element={<ChatPage />} />
@@ -186,10 +189,10 @@ function JoinRedirect() {
       auction: '/games/auction',
       minefield: '/games/minefield',
       'math-sprint': '/games/math-sprint',
-      'number-guess': '/games/number-guess',
       memory: '/games/memory',
-      reaction: '/games/reaction',
-      'odd-one-out': '/games/odd-one-out',
+      'eye-test': '/games/eye-test',
+      'convince-ai': '/games/convince-ai',
+      'strangers-phone': '/games/strangers-phone',
     };
     navigate(`${routes[slug ?? ''] ?? '/games/quiz'}?code=${data.code}`, { replace: true });
   }, [data, navigate]);

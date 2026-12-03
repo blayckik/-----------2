@@ -248,7 +248,7 @@ router.post(
 router.post(
   '/quick/start',
   asyncHandler(async (req, res) => {
-    const body = z.object({ game: z.enum(['memory', 'reaction', 'odd-one-out']) }).parse(req.body);
+    const body = z.object({ game: z.enum(['memory', 'eye-test', 'strangers-phone']) }).parse(req.body);
     const session: QuickSession = {
       id: randomUUID(),
       userId: req.auth!.id,
@@ -300,6 +300,219 @@ router.post(
     await trackMetric(req.auth!.id, 'GAMES_PLAYED', 1);
     if (body.score >= 1000) await trackMetric(req.auth!.id, 'GAMES_WON', 1);
     return ok(res, { score: body.score, xp, coins });
+  }),
+);
+
+interface ConvinceScenario {
+  id: string;
+  title: string;
+  persona: string;
+  situation: string;
+  opening: string;
+  replies: string[];
+}
+
+const CONVINCE_SCENARIOS: ConvinceScenario[] = [
+  {
+    id: 'librarian',
+    title: 'Библиотекарь из 3024 года',
+    persona: 'Строгий хранитель библиотеки будущего, который ненавидит шум и селфи.',
+    situation: 'Тебе нужно срочно получить книгу, которую он выдаёт только по письменному разрешению. Разрешения нет.',
+    opening: 'Ещё один посетитель. Если ты сейчас скажешь «пожалуйста», я всё равно не поверю. Говори по делу.',
+    replies: [
+      'Хм. Аргумент слабый, но ты хотя бы не кричишь.',
+      'Я всё ещё не понимаю, почему должен рисковать своей картой доступа.',
+      'Ладно. Ты меня почти убедил. Почти.',
+    ],
+  },
+  {
+    id: 'bouncer',
+    title: 'Охранник закрытого клуба',
+    persona: 'Огромный охранник, который видел все отговорки мира и не верит ни одной.',
+    situation: 'Твой друг внутри, а тебя не пускают. Нужно попасть на важный разговор.',
+    opening: 'Стоять. Список гостей закрыт. Придумай что-нибудь получше «я с ним».',
+    replies: [
+      'Допустим. Но у меня инструкция, и она важнее твоих глаз.',
+      'Ты не первый, кто обещает мне проблемы. Чем ты отличаешься?',
+      'Хорошо. Один шанс. Но если что — выйдешь сам.',
+    ],
+  },
+  {
+    id: 'robot',
+    title: 'Робот-охранник офиса',
+    persona: 'Формальный робот, который обожает протоколы и не понимает сарказм.',
+    situation: 'Ты забыл пропуск, а на этаже остался включённый утюг. Нужно срочно войти.',
+    opening: 'ПРОТОКОЛ 7.12: без пропуска вход запрещён. Причина обращения не является пропуском.',
+    replies: [
+      'ПРИНЯТО К РАССМОТРЕНИЮ. Но протокол не разрешает эмоциональные аргументы.',
+      'Вероятность пожара: 12%. Вероятность нарушения протокола: 100%.',
+      'ПРОТОКОЛ ОБНОВЛЁН. Вход разрешён на 90 секунд.',
+    ],
+  },
+];
+
+interface ConvinceSession {
+  id: string;
+  userId: string;
+  scenario: ConvinceScenario;
+  messages: Array<{ role: 'user' | 'ai'; text: string }>;
+  score: number;
+  finished: boolean;
+}
+
+const convinceSessions = new Map<string, ConvinceSession>();
+
+function persuasionDelta(message: string) {
+  const text = message.toLowerCase();
+  let delta = 4 + Math.min(10, Math.floor(message.trim().length / 20));
+  const good = ['пожалуйста', 'прошу', 'понимаю', 'важно', 'помоги', 'обещаю', 'извини', 'безопасность', 'срочно', 'друг'];
+  const bad = ['дурак', 'заткнись', 'ненавижу', 'глупый', 'идиот', 'плевать'];
+  for (const word of good) if (text.includes(word)) delta += 6;
+  for (const word of bad) if (text.includes(word)) delta -= 12;
+  if (text.includes('?') && !text.includes('!')) delta += 2;
+  return Math.max(-10, Math.min(24, delta));
+}
+
+async function llmConvinceReply(session: ConvinceSession, message: string): Promise<string | null> {
+  const apiKey = process.env.LLM_API_KEY;
+  const baseUrl = process.env.LLM_BASE_URL;
+  const model = process.env.LLM_MODEL;
+  if (!apiKey || !baseUrl || !model) return null;
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        model,
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: `Ты ${session.scenario.persona}. Не сдавайся легко, отвечай 1–3 предложениями, в характере и с юмором. Верни JSON {"reply":"..."} без markdown.`,
+          },
+          ...session.messages.map((entry) => ({ role: entry.role === 'user' ? 'user' : 'assistant', content: entry.text })),
+          { role: 'user', content: message },
+        ],
+      }),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const content = data.choices?.[0]?.message?.content;
+    if (!content) return null;
+    const parsed = JSON.parse(content) as { reply?: string };
+    return typeof parsed.reply === 'string' ? parsed.reply.slice(0, 500) : null;
+  } catch {
+    return null;
+  }
+}
+
+router.post(
+  '/convince-ai/start',
+  asyncHandler(async (req, res) => {
+    const body = z.object({ scenarioId: z.string().optional() }).parse(req.body ?? {});
+    const scenario =
+      CONVINCE_SCENARIOS.find((entry) => entry.id === body.scenarioId) ??
+      CONVINCE_SCENARIOS[Math.floor(Math.random() * CONVINCE_SCENARIOS.length)];
+    const session: ConvinceSession = {
+      id: randomUUID(),
+      userId: req.auth!.id,
+      scenario,
+      messages: [{ role: 'ai', text: scenario.opening }],
+      score: 0,
+      finished: false,
+    };
+    convinceSessions.set(session.id, session);
+    return ok(res, {
+      sessionId: session.id,
+      scenario: {
+        id: scenario.id,
+        title: scenario.title,
+        persona: scenario.persona,
+        situation: scenario.situation,
+      },
+      opening: scenario.opening,
+      maxTurns: 3,
+    });
+  }),
+);
+
+router.post(
+  '/convince-ai/turn',
+  asyncHandler(async (req, res) => {
+    const body = z
+      .object({ sessionId: z.string(), message: z.string().trim().min(1).max(400) })
+      .parse(req.body);
+    const session = convinceSessions.get(body.sessionId);
+    if (!session || session.userId !== req.auth!.id) return notFound('Диалог не найден');
+    if (session.finished) throw badRequest('Диалог уже завершён');
+    const userTurns = session.messages.filter((entry) => entry.role === 'user').length;
+    if (userTurns >= 3) throw badRequest('Лимит сообщений исчерпан');
+    session.messages.push({ role: 'user', text: body.message });
+    session.score = Math.max(0, Math.min(100, session.score + persuasionDelta(body.message)));
+    const llmReply = await llmConvinceReply(session, body.message);
+    const fallbackReply = session.scenario.replies[Math.min(userTurns, session.scenario.replies.length - 1)];
+    const reply = llmReply ?? fallbackReply;
+    session.messages.push({ role: 'ai', text: reply });
+    const turn = userTurns + 1;
+    const finished = turn >= 3 || session.score >= 92;
+
+    if (finished) {
+      session.finished = true;
+      const success = session.score >= 55;
+      const game = await prisma.game.findUnique({ where: { slug: 'convince-ai' } });
+      if (game) {
+        const xp = success ? 45 : 18;
+        const coins = success ? 18 : 6;
+        await prisma.gameResult.create({
+          data: {
+            userId: session.userId,
+            gameId: game.id,
+            outcome: success ? 'WIN' : 'LOSS',
+            score: session.score * 10,
+            xpEarned: xp,
+            coinsEarned: coins,
+            details: {
+              game: 'convince-ai',
+              scenarioId: session.scenario.id,
+              turns: turn,
+              score: session.score,
+            },
+          },
+        });
+        await awardRewards({
+          userId: session.userId,
+          xp,
+          coins,
+          type: 'GAME',
+          description: 'Уговори ИИ',
+          reference: `solo:convince:${session.id}`,
+          metadata: { scenarioId: session.scenario.id, score: session.score },
+        });
+        await trackMetric(session.userId, 'GAMES_PLAYED', 1);
+        if (success) await trackMetric(session.userId, 'GAMES_WON', 1);
+        setTimeout(() => convinceSessions.delete(session.id), 5 * 60_000).unref();
+        return ok(res, {
+          reply,
+          persuasionScore: session.score,
+          turn,
+          maxTurns: 3,
+          finished: true,
+          success,
+          xp,
+          coins,
+        });
+      }
+    }
+
+    return ok(res, {
+      reply,
+      persuasionScore: session.score,
+      turn,
+      maxTurns: 3,
+      finished: false,
+      success: false,
+    });
   }),
 );
 

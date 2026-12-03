@@ -275,10 +275,10 @@ export function HomePage() {
                   auction: '/games/auction',
                   minefield: '/games/minefield',
                   'math-sprint': '/games/math-sprint',
-                  'number-guess': '/games/number-guess',
                   memory: '/games/memory',
-                  reaction: '/games/reaction',
-                  'odd-one-out': '/games/odd-one-out',
+                  'eye-test': '/games/eye-test',
+                  'convince-ai': '/games/convince-ai',
+                  'strangers-phone': '/games/strangers-phone',
                 };
                 navigate(paths[game.slug] ?? '/games');
               }}

@@ -57,17 +57,6 @@ export const GAME_CATALOG = [
     sortOrder: 13,
   },
   {
-    slug: 'number-guess',
-    title: 'Угадай число',
-    subtitle: '8 попыток',
-    description: 'Сервер загадал число от 1 до 100. Угадай его за 8 попыток и получи FUN Coins.',
-    icon: '🔢',
-    gradient: 'linear-gradient(135deg,#2563eb 0%,#7c3aed 55%,#db2777 100%)',
-    minPlayers: 1,
-    maxPlayers: 1,
-    sortOrder: 6,
-  },
-  {
     slug: 'math-sprint',
     title: 'Математический спринт',
     subtitle: '60 секунд счёта',
@@ -77,17 +66,6 @@ export const GAME_CATALOG = [
     minPlayers: 1,
     maxPlayers: 1,
     sortOrder: 5,
-  },
-  {
-    slug: 'odd-one-out',
-    title: 'Найди лишнее',
-    subtitle: 'Логика на скорость',
-    description: 'Четыре варианта, один лишний. Пять раундов на внимательность.',
-    icon: '🔎',
-    gradient: 'linear-gradient(135deg,#475569 0%,#0f766e 55%,#0891b2 100%)',
-    minPlayers: 1,
-    maxPlayers: 1,
-    sortOrder: 8,
   },
   {
     slug: 'memory',
@@ -101,19 +79,45 @@ export const GAME_CATALOG = [
     sortOrder: 7,
   },
   {
-    slug: 'reaction',
-    title: 'Реакция',
-    subtitle: 'Успей нажать',
-    description: 'Дождись зелёного сигнала и нажми как можно быстрее. Тренируй реакцию.',
-    icon: '⚡',
-    gradient: 'linear-gradient(135deg,#ca8a04 0%,#ea580c 55%,#dc2626 100%)',
+    slug: 'eye-test',
+    title: 'Тест на глазомер',
+    subtitle: 'Точность на Canvas',
+    description: 'Идеальный круг, ровный разрез и слепой секундомер. Три челленджа на точность.',
+    icon: '👁️',
+    gradient: 'linear-gradient(135deg,#0891b2 0%,#7c3aed 55%,#db2777 100%)',
     minPlayers: 1,
     maxPlayers: 1,
-    sortOrder: 9,
+    sortOrder: 6,
+  },
+  {
+    slug: 'convince-ai',
+    title: 'Уговори ИИ',
+    subtitle: '3 реплики',
+    description: 'Жесткий персонаж, абсурдная ситуация и три сообщения, чтобы его переубедить.',
+    icon: '🤖',
+    gradient: 'linear-gradient(135deg,#4338ca 0%,#7c3aed 55%,#db2777 100%)',
+    minPlayers: 1,
+    maxPlayers: 1,
+    sortOrder: 7,
+  },
+  {
+    slug: 'strangers-phone',
+    title: 'Чужой телефон',
+    subtitle: 'Цифровой детектив',
+    description: 'Открой чужой мессенджер, изучи переписку и найди виновного.',
+    icon: '📱',
+    gradient: 'linear-gradient(135deg,#1e293b 0%,#0f766e 55%,#0891b2 100%)',
+    minPlayers: 1,
+    maxPlayers: 1,
+    sortOrder: 8,
   },
 ] as const;
 
 export async function ensureGameCatalog() {
+  await prisma.game.updateMany({
+    where: { slug: { in: ['number-guess', 'reaction', 'odd-one-out'] } },
+    data: { isActive: false },
+  });
   for (const game of GAME_CATALOG) {
     await prisma.game.upsert({
       where: { slug: game.slug },

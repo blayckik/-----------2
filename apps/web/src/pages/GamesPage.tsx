@@ -32,10 +32,10 @@ const gamePaths: Record<string, string> = {
   auction: '/games/auction',
   minefield: '/games/minefield',
   'math-sprint': '/games/math-sprint',
-  'number-guess': '/games/number-guess',
   memory: '/games/memory',
-  reaction: '/games/reaction',
-  'odd-one-out': '/games/odd-one-out',
+  'eye-test': '/games/eye-test',
+  'convince-ai': '/games/convince-ai',
+  'strangers-phone': '/games/strangers-phone',
 };
 
 const features: Record<string, string[]> = {
@@ -49,10 +49,10 @@ const features: Record<string, string[]> = {
   auction: ['5 раундов', 'Числа', '2–10 игроков'],
   minefield: ['16 карточек', '4 мины', '2–6 игроков'],
   'math-sprint': ['60 секунд', '12 примеров', 'Соло'],
-  'number-guess': ['8 попыток', '1–100', 'Соло'],
   memory: ['6 пар', 'Тренировка памяти', 'Соло'],
-  reaction: ['Скорость', 'Таймер', 'Соло'],
-  'odd-one-out': ['5 раундов', 'Логика', 'Соло'],
+  'eye-test': ['3 раунда', 'Canvas', 'Точность'],
+  'convince-ai': ['3 реплики', 'Персонаж', 'ИИ'],
+  'strangers-phone': ['Детектив', 'Переписка', 'Улики'],
 };
 
 export function GamesPage() {
