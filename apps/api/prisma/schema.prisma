@@ -95,6 +95,18 @@ enum TransactionStatus {
   REVERSED
 }
 
+enum ClanRole {
+  OWNER
+  OFFICER
+  MEMBER
+}
+
+enum ClanApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
 enum ReportStatus {
   PENDING
   RESOLVED
@@ -192,6 +204,9 @@ model User {
   authoredQuestions GameQuestion[]    @relation("QuestionAuthor")
   wyrVotes         WouldYouRatherVote[]
   imageAttempts    ImageAttempt[]
+  ownedClan       Clan?               @relation("ClanOwner")
+  clanMembership  ClanMember?
+  clanApplications ClanApplication[]
 
   achievements UserAchievement[]
   quests       UserQuest[]
@@ -274,6 +289,56 @@ model UserRoom {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Clan {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  tag         String   @unique
+  description String   @default("")
+  emblem      String   @default("🛡️")
+  level       Int      @default(1)
+  xp          Int      @default(0)
+  isPublic    Boolean  @default(true)
+  ownerId     String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner        User              @relation("ClanOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members      ClanMember[]
+  applications ClanApplication[]
+
+  @@index([isPublic, createdAt])
+}
+
+model ClanMember {
+  id           String   @id @default(cuid())
+  clanId       String
+  userId       String   @unique
+  role         ClanRole @default(MEMBER)
+  contribution Int      @default(0)
+  joinedAt     DateTime @default(now())
+
+  clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clanId])
+}
+
+model ClanApplication {
+  id         String                @id @default(cuid())
+  clanId     String
+  userId     String
+  message    String?
+  status     ClanApplicationStatus @default(PENDING)
+  createdAt  DateTime              @default(now())
+  respondedAt DateTime?
+
+  clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clanId, userId])
+  @@index([clanId, status])
 }
 
 model UserSettings {
