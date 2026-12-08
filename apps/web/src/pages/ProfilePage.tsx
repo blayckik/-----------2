@@ -318,6 +318,9 @@ export function ProfilePage() {
                 <Button size="sm" variant="secondary" onClick={() => navigate('/pets')}>
                   Питомцы
                 </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/rooms')}>
+                  Комната
+                </Button>
                 {me?.role === 'ADMIN' && (
                   <Button size="sm" variant="secondary" onClick={() => navigate('/admin')} icon={<Shield size={13} />}>
                     Админ
