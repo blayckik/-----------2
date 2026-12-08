@@ -392,6 +392,12 @@ async function finishRuntime(
       rewards,
       details,
     });
+    for (const member of ranked) {
+      io.to(CHANNEL(runtime.code)).emit('game:reaction', {
+        userId: member.userId,
+        state: winners.has(member.userId) ? 'win' : 'lose',
+      });
+    }
   } catch (error) {
     console.error(`[${runtime.slug}:finish]`, error);
   } finally {
@@ -599,6 +605,7 @@ function bombTimeout(runtime: BombRuntime, io: Server) {
     name: member.name,
     livesLeft: Math.max(0, member.lives),
   });
+  io.to(CHANNEL(runtime.code)).emit('game:reaction', { userId: member.userId, state: 'lose' });
   const alive = bombAlive(runtime);
   if (alive.length <= 1) {
     void finishBomb(io, runtime);
@@ -1347,6 +1354,7 @@ async function handleMinePick(socket: Socket, cardId: string, code?: string, ack
       name: member.name,
       cardId: card.id,
     });
+    io.to(CHANNEL(runtime.code)).emit('game:reaction', { userId: member.userId, state: 'lose' });
     if (mineAlive(runtime).length <= 1) return finishMine(io, runtime);
   } else {
     member.score += 100;

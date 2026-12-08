@@ -20,6 +20,7 @@ import { EyeTestPage } from './pages/EyeTestPage';
 import { ConvinceAiPage } from './pages/ConvinceAiPage';
 import { StrangersPhonePage } from './pages/StrangersPhonePage';
 import { CosmeticsPage } from './pages/CosmeticsPage';
+import { SpyPage } from './pages/SpyPage';
 import { SocialPage } from './pages/SocialPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -90,6 +91,7 @@ export function App() {
         <Route path="games/eye-test" element={<EyeTestPage />} />
         <Route path="games/convince-ai" element={<ConvinceAiPage />} />
         <Route path="games/strangers-phone" element={<StrangersPhonePage />} />
+        <Route path="games/spy" element={<SpyPage />} />
         <Route path="social" element={<SocialPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="chat" element={<ChatPage />} />
@@ -195,6 +197,7 @@ function JoinRedirect() {
       'eye-test': '/games/eye-test',
       'convince-ai': '/games/convince-ai',
       'strangers-phone': '/games/strangers-phone',
+      spy: '/games/spy',
     };
     navigate(`${routes[slug ?? ''] ?? '/games/quiz'}?code=${data.code}`, { replace: true });
   }, [data, navigate]);

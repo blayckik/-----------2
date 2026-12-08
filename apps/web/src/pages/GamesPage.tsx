@@ -36,6 +36,7 @@ const gamePaths: Record<string, string> = {
   'eye-test': '/games/eye-test',
   'convince-ai': '/games/convince-ai',
   'strangers-phone': '/games/strangers-phone',
+  spy: '/games/spy',
 };
 
 const features: Record<string, string[]> = {
@@ -53,6 +54,7 @@ const features: Record<string, string[]> = {
   'eye-test': ['3 раунда', 'Canvas', 'Точность'],
   'convince-ai': ['3 реплики', 'Персонаж', 'ИИ'],
   'strangers-phone': ['Детектив', 'Переписка', 'Улики'],
+  spy: ['4–10 игроков', 'Один шпион', 'Голосование'],
 };
 
 export function GamesPage() {
@@ -119,7 +121,7 @@ export function GamesPage() {
           <span className="text-gradient">Поднимайся в топ.</span>
         </h1>
         <p className="mt-2 max-w-md text-[12px] leading-relaxed text-muted">
-          Четырнадцать режимов, живые соперники и награды за каждую игру. Выбери быстрый матч или собери друзей в комнате.
+          Пятнадцать режимов, живые соперники и награды за каждую игру. Выбери быстрый матч или собери друзей в комнате.
         </p>
       </div>
 

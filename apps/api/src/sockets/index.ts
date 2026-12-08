@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js';
 import { attachQuiz } from './quiz.js';
 import { attachDuel } from './duel.js';
 import { attachMinigames } from './minigames.js';
+import { attachSpy } from './spy.js';
 import { assertParticipant, sendChatMessage } from '../services/chat.js';
 import { emitToUser } from '../lib/io.js';
 
@@ -77,4 +78,5 @@ export function initSockets(io: Server) {
   attachQuiz(io);
   attachDuel(io);
   attachMinigames(io);
+  attachSpy(io);
 }

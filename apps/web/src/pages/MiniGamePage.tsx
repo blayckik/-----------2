@@ -178,10 +178,14 @@ function AvatarDot({ member, size = 34 }: { member: Member; size?: number }) {
   );
 }
 
-function PlayerChips({ room, meId }: { room: RoomState; meId?: string }) {
+function PlayerChips({ room, meId, reactions, now }: { room: RoomState; meId?: string; reactions: Record<string, 'panic' | 'win' | 'lose'>; now: number }) {
   return (
     <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-      {room.members.map((member) => (
+      {room.members.map((member) => {
+        const endsAt = typeof room.turnEndsAt === 'number' ? room.turnEndsAt : typeof room.phaseEndsAt === 'number' ? room.phaseEndsAt : null;
+        const panic = member.participantId === room.turnId && endsAt !== null && endsAt - now <= 3000;
+        const state = reactions[member.userId] ?? (panic ? 'panic' : 'idle');
+        return (
         <div
           key={member.participantId}
           className={cn(
@@ -192,7 +196,7 @@ function PlayerChips({ room, meId }: { room: RoomState; meId?: string }) {
             member.alive === false && 'opacity-45',
           )}
         >
-          <CharacterAvatar user={{ firstName: member.name, avatarUrl: member.avatarUrl }} cosmetics={member.cosmetics} size="sm" />
+          <CharacterAvatar user={{ firstName: member.name, avatarUrl: member.avatarUrl }} cosmetics={member.cosmetics} size="sm" state={state} />
           <div className="min-w-0">
             <p className="max-w-[92px] truncate text-[10px] font-bold text-primary">{member.name}</p>
             <p className="text-[9px] text-muted">
@@ -201,7 +205,8 @@ function PlayerChips({ room, meId }: { room: RoomState; meId?: string }) {
             </p>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -244,6 +249,7 @@ export function MiniGamePage({ slug }: { slug: Slug }) {
   const [inviteInfo, setInviteInfo] = useState<{ link: string; code: string; sent: number } | null>(null);
   const [invitePickerOpen, setInvitePickerOpen] = useState(false);
   const [selectedFriends, setSelectedFriends] = useState<string[]>([]);
+  const [reactions, setReactions] = useState<Record<string, 'panic' | 'win' | 'lose'>>({});
   const autoJoinRef = useRef(false);
 
   const now = useNow(Boolean(room && room.phase !== 'lobby'));
@@ -289,6 +295,16 @@ export function MiniGamePage({ slug }: { slug: Slug }) {
     };
     socket.on(`${config.prefix}:state`, onState);
     socket.on(`${config.prefix}:finished`, onFinished);
+    socket.on('game:reaction', (event: { userId: string; state: 'win' | 'lose' }) => {
+      setReactions((current) => ({ ...current, [event.userId]: event.state }));
+      window.setTimeout(() => {
+        setReactions((current) => {
+          const next = { ...current };
+          delete next[event.userId];
+          return next;
+        });
+      }, 3500);
+    });
     if (slug === 'word-bomb') socket.on('bomb:exploded', onBombExploded);
     if (slug === 'minefield') socket.on('mine:explosion', onMineExplosion);
     return () => {
@@ -296,6 +312,7 @@ export function MiniGamePage({ slug }: { slug: Slug }) {
       socket.off(`${config.prefix}:finished`, onFinished);
       socket.off('bomb:exploded', onBombExploded);
       socket.off('mine:explosion', onMineExplosion);
+      socket.removeAllListeners('game:reaction');
     };
   }, [config.prefix, me?.id, slug, socket, toast]);
 
@@ -741,7 +758,7 @@ export function MiniGamePage({ slug }: { slug: Slug }) {
     <div className="flex min-h-[calc(100dvh-128px)] flex-col px-4 pb-3 pt-2">
       {header}
       <div className="mt-2">
-        <PlayerChips room={room} meId={me?.id} />
+        <PlayerChips room={room} meId={me?.id} reactions={reactions} now={now} />
       </div>
       <div className="mt-3 flex-1">
         {slug === 'word-bomb' && <BombBoard room={room} me={me} myMember={myMember} now={now} emitAck={emitAck} toast={toast} />}

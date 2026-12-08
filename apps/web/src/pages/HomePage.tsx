@@ -279,6 +279,7 @@ export function HomePage() {
                   'eye-test': '/games/eye-test',
                   'convince-ai': '/games/convince-ai',
                   'strangers-phone': '/games/strangers-phone',
+                  spy: '/games/spy',
                 };
                 navigate(paths[game.slug] ?? '/games');
               }}

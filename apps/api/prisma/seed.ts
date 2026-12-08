@@ -169,6 +169,17 @@ const gameSeeds = [
     sortOrder: 8,
   },
   {
+    slug: 'spy',
+    title: 'Spy',
+    subtitle: 'Найди шпиона',
+    description: 'Один игрок не знает локацию. Задавайте вопросы, ищите шпиона и голосуйте.',
+    icon: '🕵️',
+    gradient: 'linear-gradient(135deg,#0f172a 0%,#0f766e 55%,#0891b2 100%)',
+    minPlayers: 4,
+    maxPlayers: 10,
+    sortOrder: 14,
+  },
+  {
     slug: 'word-bomb',
     title: 'Словесная бомба',
     subtitle: 'Слова на время',
