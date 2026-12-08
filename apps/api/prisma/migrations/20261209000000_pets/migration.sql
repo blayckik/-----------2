@@ -1,0 +1,18 @@
+ALTER TABLE "UserProfile" ADD COLUMN IF NOT EXISTS "activePetSlug" TEXT;
+
+CREATE TABLE IF NOT EXISTS "UserPet" (
+  "id" TEXT NOT NULL,
+  "userId" TEXT NOT NULL,
+  "slug" TEXT NOT NULL,
+  "nickname" TEXT NOT NULL,
+  "level" INTEGER NOT NULL DEFAULT 1,
+  "xp" INTEGER NOT NULL DEFAULT 0,
+  "mood" INTEGER NOT NULL DEFAULT 80,
+  "lastFedAt" TIMESTAMP(3),
+  "acquiredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "UserPet_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS "UserPet_userId_slug_key" ON "UserPet"("userId", "slug");
+CREATE INDEX IF NOT EXISTS "UserPet_userId_idx" ON "UserPet"("userId");
+ALTER TABLE "UserPet" ADD CONSTRAINT "UserPet_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

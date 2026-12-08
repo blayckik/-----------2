@@ -22,6 +22,7 @@ import { StrangersPhonePage } from './pages/StrangersPhonePage';
 import { CosmeticsPage } from './pages/CosmeticsPage';
 import { SpyPage } from './pages/SpyPage';
 import { MafiaPage } from './pages/MafiaPage';
+import { PetsPage } from './pages/PetsPage';
 import { SocialPage } from './pages/SocialPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -94,6 +95,7 @@ export function App() {
         <Route path="games/strangers-phone" element={<StrangersPhonePage />} />
         <Route path="games/spy" element={<SpyPage />} />
         <Route path="games/mafia" element={<MafiaPage />} />
+        <Route path="pets" element={<PetsPage />} />
         <Route path="social" element={<SocialPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="chat" element={<ChatPage />} />

@@ -19,6 +19,7 @@ import chatRoutes from './routes/chat.js';
 import gameRoutes from './routes/games.js';
 import soloRoutes from './routes/solo.js';
 import cosmeticsRoutes from './routes/cosmetics.js';
+import petsRoutes from './routes/pets.js';
 import questRoutes from './routes/quests.js';
 import achievementRoutes from './routes/achievements.js';
 import leaderboardRoutes from './routes/leaderboard.js';
@@ -96,6 +97,7 @@ export function createApp() {
   app.use('/api/cosmetics', cosmeticsRoutes);
   app.use('/api/shop', cosmeticsRoutes);
   app.use('/api/user/cosmetics', cosmeticsRoutes);
+  app.use('/api/pets', petsRoutes);
   app.use('/api/quests', questRoutes);
   app.use('/api/achievements', achievementRoutes);
   app.use('/api/leaderboard', leaderboardRoutes);
