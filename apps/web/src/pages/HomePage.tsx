@@ -280,6 +280,7 @@ export function HomePage() {
                   'convince-ai': '/games/convince-ai',
                   'strangers-phone': '/games/strangers-phone',
                   spy: '/games/spy',
+                  mafia: '/games/mafia',
                 };
                 navigate(paths[game.slug] ?? '/games');
               }}

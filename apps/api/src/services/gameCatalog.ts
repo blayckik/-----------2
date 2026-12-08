@@ -122,6 +122,17 @@ export const GAME_CATALOG = [
     maxPlayers: 10,
     sortOrder: 14,
   },
+  {
+    slug: 'mafia',
+    title: 'Mafia',
+    subtitle: 'Ночь. Город. Мафия',
+    description: '5–12 игроков, скрытые роли, ночные действия, обсуждение и голосование.',
+    icon: '🎭',
+    gradient: 'linear-gradient(135deg,#1e1b4b 0%,#7f1d1d 55%,#b91c1c 100%)',
+    minPlayers: 5,
+    maxPlayers: 12,
+    sortOrder: 15,
+  },
 ] as const;
 
 export async function ensureGameCatalog() {
