@@ -11,6 +11,7 @@ export interface Profile {
   allowStrangersMessages: boolean;
   allowGameInvites: boolean;
   profileCompleted: boolean;
+  onboardingCompleted?: boolean;
 }
 
 export interface UserStats {
@@ -50,6 +51,7 @@ export interface UserCard {
 
 export interface Me extends UserCard {
   telegramId: string;
+  referralCode?: string;
   coins: number;
   level: number;
   xp: number;

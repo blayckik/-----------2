@@ -17,6 +17,7 @@ import {
   Settings,
   Shield,
   ShieldAlert,
+  Share2,
   Sparkles,
   Star,
   Trophy,
@@ -28,7 +29,7 @@ import {
 import { api, assetUrl, getErrorMessage, uploadImage } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { haptic } from '../lib/telegram';
+import { haptic, shareInvite } from '../lib/telegram';
 import { cn, formatNumber, rarityColor, rarityLabel, timeAgo, userName } from '../lib/utils';
 import type { Achievement, Post, UserCard, UserStats } from '../types';
 import {
@@ -329,6 +330,17 @@ export function ProfilePage() {
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => navigate('/tournaments')}>
                   Турниры
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={<Share2 size={13} />}
+                  onClick={() => shareInvite(
+                    `https://t.me/funboxktk_bot?startapp=ref_${me?.referralCode ?? ''}`,
+                    `Я в FUNBOX — заходи, сыграем! ${me?.firstName ?? ''}`,
+                  )}
+                >
+                  Поделиться
                 </Button>
                 {me?.role === 'ADMIN' && (
                   <Button size="sm" variant="secondary" onClick={() => navigate('/admin')} icon={<Shield size={13} />}>

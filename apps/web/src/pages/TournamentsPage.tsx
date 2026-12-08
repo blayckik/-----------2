@@ -93,6 +93,20 @@ export function TournamentsPage() {
     }
   }
 
+  async function finalize(tournament: Tournament) {
+    setBusy(true);
+    try {
+      await api.post(`/tournaments/${tournament.id}/finalize`);
+      await refetch();
+      await refetchDetail();
+      toast.success('Турнир завершён, награды выданы');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="px-4 pb-8 pt-3">
       <div className="mb-3 flex items-center justify-between">
@@ -130,6 +144,9 @@ export function TournamentsPage() {
                 <Button size="sm" loading={busy} onClick={() => void register(tournament)}>Участвовать</Button>
               ) : null}
             </div>
+            {me?.role === 'ADMIN' && tournament.status !== 'FINISHED' && (
+              <Button className="mt-2" size="sm" fullWidth variant="secondary" loading={busy} onClick={() => void finalize(tournament)}>Завершить и выдать награды</Button>
+            )}
             {selected === tournament.id && detail?.tournament && (
               <div className="mt-3 border-t border-line pt-2">
                 <p className="text-[10px] font-bold uppercase text-muted">Таблица</p>

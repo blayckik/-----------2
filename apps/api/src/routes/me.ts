@@ -100,6 +100,19 @@ router.patch(
   }),
 );
 
+router.post(
+  '/onboarding',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const profile = await prisma.userProfile.upsert({
+      where: { userId: req.auth!.id },
+      update: { onboardingCompleted: true },
+      create: { userId: req.auth!.id, onboardingCompleted: true },
+    });
+    return ok(res, { onboardingCompleted: profile.onboardingCompleted });
+  }),
+);
+
 const settingsSchema = z.object({
   theme: z.enum(['dark', 'light', 'system']).optional(),
   language: z.enum(['ru', 'en']).optional(),

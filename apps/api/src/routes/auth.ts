@@ -65,21 +65,6 @@ async function createUser(data: {
 
   if (referrerId) {
     await trackMetric(referrerId, 'REFERRALS', 1);
-    await awardRewards({
-      userId: referrerId,
-      xp: 80,
-      coins: 150,
-      type: 'REFERRAL',
-      description: `Приглашён друг: ${user.firstName}`,
-      reference: `referral:${user.id}`,
-      metadata: { invitedUserId: user.id },
-    });
-    await notifyUser({
-      userId: referrerId,
-      type: 'REWARD',
-      title: 'Новый друг в FUNBOX 🎁',
-      body: `${user.firstName} присоединился по вашей ссылке. Награда: 150 FUN Coins и 80 XP.`,
-    });
   }
 
   return user;

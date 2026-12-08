@@ -235,6 +235,36 @@ export async function trackMetric(
 
   await logActivity(userId, `metric.${metric.toLowerCase()}`, { amount });
 
+  if (metric === 'GAMES_PLAYED') {
+    const invited = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { referredById: true, referralRewarded: true, firstName: true, stats: { select: { gamesPlayed: true } } },
+    });
+    if (invited?.referredById && !invited.referralRewarded && (invited.stats?.gamesPlayed ?? 0) >= 3) {
+      const claimed = await prisma.user.updateMany({
+        where: { id: userId, referralRewarded: false },
+        data: { referralRewarded: true },
+      });
+      if (claimed.count > 0) {
+        await awardRewards({
+          userId: invited.referredById,
+          xp: 80,
+          coins: 150,
+          type: 'REFERRAL',
+          description: `Приглашённый друг активировался: ${invited.firstName}`,
+          reference: `referral:${userId}`,
+          metadata: { invitedUserId: userId },
+        });
+        await notifyUser({
+          userId: invited.referredById,
+          type: 'REWARD',
+          title: 'Реферал активирован 🎁',
+          body: `${invited.firstName} сыграл 3 игры. Награда: 150 FUN Coins и 80 XP.`,
+        });
+      }
+    }
+  }
+
   return unlocked;
 }
 

@@ -1409,6 +1409,14 @@ function FinishedView({
         <Button variant="secondary" onClick={onExit} icon={<DoorOpen size={14} />}>К играм</Button>
         <Button onClick={onAgain} icon={<Play size={14} />}>Ещё раз</Button>
       </div>
+      <Button
+        className="mt-2"
+        fullWidth
+        variant="secondary"
+        onClick={() => shareInvite('https://t.me/funboxktk_bot', `Сыграли в ${config.title} в FUNBOX. Победитель: ${winner?.name ?? '—'}. Заходи!`)}
+      >
+        Поделиться результатом
+      </Button>
     </div>
   );
 }

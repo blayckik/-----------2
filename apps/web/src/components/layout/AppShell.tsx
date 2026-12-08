@@ -17,6 +17,7 @@ import { cn } from '../../lib/utils';
 import { getTelegram } from '../../lib/telegram';
 import { Avatar } from '../ui';
 import { useAuth } from '../../context/AuthContext';
+import { OnboardingModal } from '../OnboardingModal';
 
 const navItems = [
   { to: '/', label: 'Главная', icon: House, end: true },
@@ -147,6 +148,8 @@ export function AppShell() {
       >
         <Outlet />
       </main>
+
+      <OnboardingModal />
 
       {!immersive && <BottomNav />}
     </div>

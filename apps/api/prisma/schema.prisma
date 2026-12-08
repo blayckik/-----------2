@@ -182,6 +182,7 @@ model User {
   coins           Int      @default(0)
   referralCode    String   @unique
   referredById    String?
+  referralRewarded Boolean @default(false)
   lastActiveAt    DateTime @default(now())
   lastDailyAt     DateTime?
   createdAt       DateTime @default(now())
@@ -262,6 +263,7 @@ model UserProfile {
   allowStrangersMessages Boolean @default(true)
   allowGameInvites       Boolean @default(true)
   profileCompleted       Boolean @default(false)
+  onboardingCompleted    Boolean @default(false)
   ownedCosmetics         String[] @default([])
   equippedCosmetics      Json?
   activePetSlug          String?
