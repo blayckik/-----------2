@@ -95,6 +95,14 @@ enum TransactionStatus {
   REVERSED
 }
 
+enum TournamentStatus {
+  DRAFT
+  REGISTRATION
+  ACTIVE
+  FINISHED
+  CANCELLED
+}
+
 enum ClanRole {
   OWNER
   OFFICER
@@ -207,6 +215,9 @@ model User {
   ownedClan       Clan?               @relation("ClanOwner")
   clanMembership  ClanMember?
   clanApplications ClanApplication[]
+  tournamentEntries TournamentEntry[]
+  seasonProgress   SeasonProgress[]
+  createdTournaments Tournament[] @relation("TournamentCreator")
 
   achievements UserAchievement[]
   quests       UserQuest[]
@@ -339,6 +350,71 @@ model ClanApplication {
 
   @@unique([clanId, userId])
   @@index([clanId, status])
+}
+
+model Tournament {
+  id          String           @id @default(cuid())
+  title       String
+  description String           @default("")
+  gameSlug    String
+  status      TournamentStatus @default(DRAFT)
+  startsAt    DateTime
+  endsAt      DateTime
+  maxPlayers  Int              @default(64)
+  rewardXp    Int              @default(300)
+  rewardCoins Int              @default(150)
+  createdById String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  createdBy User              @relation("TournamentCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  entries   TournamentEntry[]
+
+  @@index([status, startsAt])
+}
+
+model TournamentEntry {
+  id           String   @id @default(cuid())
+  tournamentId String
+  userId       String
+  registeredAt DateTime @default(now())
+  finalScore   Int?
+  place        Int?
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tournamentId, userId])
+  @@index([tournamentId])
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  name      String
+  startsAt  DateTime
+  endsAt    DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  progress SeasonProgress[]
+
+  @@index([isActive, startsAt])
+}
+
+model SeasonProgress {
+  id            String   @id @default(cuid())
+  seasonId      String
+  userId        String
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  claimedLevels Int[]    @default([])
+  updatedAt     DateTime @updatedAt
+
+  season Season @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([seasonId, userId])
+  @@index([seasonId, xp(sort: Desc)])
 }
 
 model UserSettings {

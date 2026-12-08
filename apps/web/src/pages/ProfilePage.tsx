@@ -324,6 +324,12 @@ export function ProfilePage() {
                 <Button size="sm" variant="secondary" onClick={() => navigate('/clans')}>
                   Клан
                 </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/season')}>
+                  Сезон
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/tournaments')}>
+                  Турниры
+                </Button>
                 {me?.role === 'ADMIN' && (
                   <Button size="sm" variant="secondary" onClick={() => navigate('/admin')} icon={<Shield size={13} />}>
                     Админ

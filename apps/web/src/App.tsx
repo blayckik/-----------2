@@ -25,6 +25,8 @@ import { MafiaPage } from './pages/MafiaPage';
 import { PetsPage } from './pages/PetsPage';
 import { RoomPage } from './pages/RoomPage';
 import { ClansPage } from './pages/ClansPage';
+import { SeasonPage } from './pages/SeasonPage';
+import { TournamentsPage } from './pages/TournamentsPage';
 import { SocialPage } from './pages/SocialPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -101,6 +103,8 @@ export function App() {
         <Route path="rooms" element={<RoomPage />} />
         <Route path="rooms/:userId" element={<RoomPage />} />
         <Route path="clans" element={<ClansPage />} />
+        <Route path="season" element={<SeasonPage />} />
+        <Route path="tournaments" element={<TournamentsPage />} />
         <Route path="social" element={<SocialPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="chat" element={<ChatPage />} />

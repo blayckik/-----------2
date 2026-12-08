@@ -8,6 +8,7 @@ import { initSockets } from './sockets/index.js';
 import { ensureGameCatalog } from './services/gameCatalog.js';
 import { ensureShopCatalog } from './services/shopCatalog.js';
 import { ensureContentExpansion } from './services/contentExpansion.js';
+import { ensureSeason } from './services/season.js';
 
 const app = createApp();
 const server = http.createServer(app);
@@ -31,6 +32,7 @@ async function start() {
     await ensureGameCatalog();
     await ensureShopCatalog();
     await ensureContentExpansion();
+    await ensureSeason();
   } catch (error) {
     console.error('[game-catalog]', error);
   }

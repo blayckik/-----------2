@@ -296,6 +296,24 @@ export async function awardRewards(params: {
       await tx.transaction.create({
         data: { userId, amount: coins, type, description, reference, metadata },
       });
+      if (xp > 0) {
+        const season = await tx.season.findFirst({
+          where: { isActive: true, startsAt: { lte: new Date() }, endsAt: { gte: new Date() } },
+          select: { id: true },
+        });
+        if (season) {
+          const progress = await tx.seasonProgress.upsert({
+            where: { seasonId_userId: { seasonId: season.id, userId } },
+            update: { xp: { increment: xp } },
+            create: { seasonId: season.id, userId, xp },
+            select: { xp: true },
+          });
+          await tx.seasonProgress.update({
+            where: { seasonId_userId: { seasonId: season.id, userId } },
+            data: { level: Math.floor(progress.xp / 100) + 1 },
+          });
+        }
+      }
       return true;
     });
   } catch (error) {

@@ -22,6 +22,8 @@ import cosmeticsRoutes from './routes/cosmetics.js';
 import petsRoutes from './routes/pets.js';
 import roomsRoutes from './routes/rooms.js';
 import clansRoutes from './routes/clans.js';
+import seasonRoutes from './routes/season.js';
+import tournamentsRoutes from './routes/tournaments.js';
 import questRoutes from './routes/quests.js';
 import achievementRoutes from './routes/achievements.js';
 import leaderboardRoutes from './routes/leaderboard.js';
@@ -102,6 +104,8 @@ export function createApp() {
   app.use('/api/pets', petsRoutes);
   app.use('/api/rooms', roomsRoutes);
   app.use('/api/clans', clansRoutes);
+  app.use('/api/season', seasonRoutes);
+  app.use('/api/tournaments', tournamentsRoutes);
   app.use('/api/quests', questRoutes);
   app.use('/api/achievements', achievementRoutes);
   app.use('/api/leaderboard', leaderboardRoutes);
