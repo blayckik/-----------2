@@ -697,9 +697,12 @@ function EditProfileModal({
   const [allowStrangersMessages, setAllowStrangersMessages] = useState(profile.profile?.allowStrangersMessages ?? true);
   const [allowGameInvites, setAllowGameInvites] = useState(profile.profile?.allowGameInvites ?? true);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl ?? '');
+  const [bannerUrl, setBannerUrl] = useState(profile.profile?.bannerUrl ?? '');
   const [uploading, setUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const bannerRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -713,6 +716,7 @@ function EditProfileModal({
     setAllowStrangersMessages(profile.profile?.allowStrangersMessages ?? true);
     setAllowGameInvites(profile.profile?.allowGameInvites ?? true);
     setAvatarUrl(profile.avatarUrl ?? '');
+    setBannerUrl(profile.profile?.bannerUrl ?? '');
   }, [open, profile]);
 
   async function uploadAvatar(file?: File) {
@@ -729,6 +733,20 @@ function EditProfileModal({
     }
   }
 
+  async function uploadBanner(file?: File) {
+    if (!file) return;
+    setBannerUploading(true);
+    try {
+      const url = await uploadImage(file);
+      setBannerUrl(url);
+      toast.success('Баннер загружен');
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setBannerUploading(false);
+    }
+  }
+
   async function save() {
     setSaving(true);
     try {
@@ -739,6 +757,7 @@ function EditProfileModal({
         bio: bio || null,
         accentColor: accent,
         avatarUrl: avatarUrl || null,
+        bannerUrl: bannerUrl || null,
         hideFriends,
         hideActivity,
         allowStrangersMessages,
@@ -777,6 +796,29 @@ function EditProfileModal({
               onChange={(event) => void uploadAvatar(event.target.files?.[0])}
             />
           </div>
+        </div>
+        <div>
+          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">Баннер профиля</p>
+          <div className="relative h-24 overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-violet-500/30 via-fuchsia-500/15 to-cyan-500/20">
+            {bannerUrl && <img src={assetUrl(bannerUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
+            {!bannerUrl && <span className="absolute inset-0 flex items-center justify-center text-[10px] text-muted">Баннер не выбран</span>}
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <Button size="sm" variant="secondary" loading={bannerUploading} onClick={() => bannerRef.current?.click()}>
+              {bannerUrl ? 'Сменить баннер' : 'Загрузить баннер'}
+            </Button>
+            {bannerUrl && (
+              <Button size="sm" variant="ghost" onClick={() => setBannerUrl('')}>Убрать</Button>
+            )}
+            <span className="text-[9px] text-muted">JPEG / PNG / WebP, до 8 МБ</span>
+          </div>
+          <input
+            ref={bannerRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={(event) => void uploadBanner(event.target.files?.[0])}
+          />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Input label="Имя" value={firstName} onChange={(event) => setFirstName(event.target.value)} maxLength={64} />
