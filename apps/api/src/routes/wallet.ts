@@ -11,7 +11,7 @@ const CASES = [
   {
     code: 'starter',
     name: 'FUN Стартер',
-    description: 'Шанс на монеты, опыт или предмет из магазина.',
+    description: 'Шанс предмета 3%. В основном монеты и опыт.',
     price: 100,
     icon: '🎁',
     accent: '#8b5cf6',
@@ -19,12 +19,38 @@ const CASES = [
   {
     code: 'premium',
     name: 'FUN Премиум',
-    description: 'Больше монет и повышенный шанс на косметику.',
+    description: 'Шанс предмета 8%. Больше монет, но без гарантированной окупаемости.',
     price: 500,
     icon: '💎',
     accent: '#f59e0b',
   },
 ] as const;
+
+const CASE_SETTINGS: Record<string, {
+  itemChance: number;
+  coinChance: number;
+  coins: [number, number];
+  xp: [number, number];
+  itemMaxPrice: number;
+  fallbackCoins: number;
+}> = {
+  starter: {
+    itemChance: 0.03,
+    coinChance: 0.58,
+    coins: [60, 140],
+    xp: [20, 70],
+    itemMaxPrice: 700,
+    fallbackCoins: 120,
+  },
+  premium: {
+    itemChance: 0.08,
+    coinChance: 0.54,
+    coins: [260, 620],
+    xp: [70, 180],
+    itemMaxPrice: 1400,
+    fallbackCoins: 420,
+  },
+};
 
 const router = Router();
 
@@ -191,23 +217,34 @@ router.post(
     const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { coins: true } });
     if (user.coins < definition.price) throw badRequest('Недостаточно FUN Coins');
 
+    const settings = CASE_SETTINGS[definition.code];
     const roll = Math.random();
-    const itemChance = definition.code === 'premium' ? 0.32 : 0.18;
-    let rewardType: 'item' | 'coins' | 'xp' = roll < itemChance ? 'item' : roll < itemChance + 0.55 ? 'coins' : 'xp';
+    let rewardType: 'item' | 'coins' | 'xp' = roll < settings.itemChance
+      ? 'item'
+      : roll < settings.itemChance + settings.coinChance
+        ? 'coins'
+        : 'xp';
 
     let rewardCoins = 0;
     let rewardXp = 0;
     let rewardItem: { id: string; name: string; icon: string } | null = null;
 
     if (rewardType === 'coins') {
-      const [min, max] = definition.code === 'premium' ? [500, 1800] : [200, 700];
+      const [min, max] = settings.coins;
       rewardCoins = Math.floor(Math.random() * (max - min + 1)) + min;
     } else if (rewardType === 'xp') {
-      const [min, max] = definition.code === 'premium' ? [180, 650] : [70, 260];
+      const [min, max] = settings.xp;
       rewardXp = Math.floor(Math.random() * (max - min + 1)) + min;
     } else {
       const [items, owned] = await Promise.all([
-        prisma.shopItem.findMany({ where: { isActive: true }, orderBy: { price: 'desc' } }),
+        prisma.shopItem.findMany({
+          where: {
+            isActive: true,
+            rarity: { not: 'LEGENDARY' },
+            price: { lte: settings.itemMaxPrice },
+          },
+          orderBy: { price: 'asc' },
+        }),
         prisma.purchase.findMany({ where: { userId }, select: { itemId: true } }),
       ]);
       const ownedIds = new Set(owned.map((entry) => entry.itemId));
@@ -215,7 +252,7 @@ router.post(
       rewardItem = available.length > 0 ? available[Math.floor(Math.random() * available.length)] : null;
       if (!rewardItem) {
         rewardType = 'coins';
-        rewardCoins = definition.code === 'premium' ? 900 : 300;
+        rewardCoins = settings.fallbackCoins;
       }
     }
 
